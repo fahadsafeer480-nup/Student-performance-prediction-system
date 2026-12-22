@@ -1,0 +1,194 @@
+
+# STUDENT PERFORMANCE PREDICTION SYSTEM
+# BSCS 3rd Semester - Artificial Intelligence
+# Supervised Learning - Regression
+
+# 1. IMPORT FOUR LIBRARIES
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+
+print("=" * 55)
+print("       STUDENT PERFORMANCE PREDICTION SYSTEM")
+print("=" * 55)
+
+# 2. CREATE STUDENT DATASET (SIMULATED)
+np.random.seed(10)
+
+hours = np.random.randint(1, 10, 100)
+attendance = np.random.randint(50, 101, 100)
+assignments = np.random.randint(40, 101, 100)
+quiz = np.random.randint(35, 101, 100)
+midterm = np.random.randint(30, 101, 100)
+
+final_marks = (
+    hours * 2 + attendance * 0.10 +
+    assignments * 0.20 + quiz * 0.15 +
+    midterm * 0.30 + np.random.normal(0, 4, 100)
+)
+
+final_marks = np.clip(final_marks, 0, 100)
+
+# 3. NUMPY COMMANDS (3)
+student_hours = np.array(hours)
+print("\nAverage Study Hours:", np.mean(student_hours))
+
+# 4. PANDAS COMMANDS (3)
+df = pd.DataFrame({
+    "Study_Hours": hours,
+    "Attendance": attendance,
+    "Assignments": assignments,
+    "Quiz": quiz,
+    "Midterm": midterm,
+    "Final_Marks": final_marks
+})
+
+# Add missing data for cleaning demonstration
+df.loc[2, "Attendance"] = np.nan
+
+print("\nSTUDENT DATASET")
+print(df.head())
+
+df = df.fillna(df.median())
+
+print("\nDATASET STATISTICS")
+print(df.describe().round(2))
+
+df.to_csv("student_performance.csv", index=False)
+
+# 5. DATA VISUALIZATION (3 GRAPHS)
+
+# Graph 1: Study Hours
+plt.figure(figsize=(7, 4))
+plt.scatter(df["Study_Hours"], df["Final_Marks"])
+plt.title("Study Hours vs Final Marks")
+plt.xlabel("Study Hours")
+plt.ylabel("Final Marks")
+plt.show()
+
+# Graph 2: Attendance
+plt.figure(figsize=(7, 4))
+plt.scatter(df["Attendance"], df["Final_Marks"])
+plt.title("Attendance vs Final Marks")
+plt.xlabel("Attendance Percentage")
+plt.ylabel("Final Marks")
+plt.show()
+
+# Graph 3: Marks Distribution
+plt.figure(figsize=(7, 4))
+plt.hist(df["Final_Marks"], bins=10)
+plt.title("Student Marks Distribution")
+plt.xlabel("Final Marks")
+plt.ylabel("Number of Students")
+plt.show()
+
+# 6. PREPARE INPUT AND OUTPUT DATA
+X = df[["Study_Hours", "Attendance",
+        "Assignments", "Quiz", "Midterm"]]
+
+y = df["Final_Marks"]
+
+# 7. SCIKIT-LEARN COMMANDS (3)
+
+# Split dataset into training and testing
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.20, random_state=42
+)
+
+# Create AI model
+model = LinearRegression()
+
+# Train model
+model.fit(X_train, y_train)
+
+# Make predictions
+predictions = model.predict(X_test)
+
+print("\nMODEL TRAINED SUCCESSFULLY!")
+
+# 8. FIVE TEST EXAMPLES
+print("\nFIVE TEST EXAMPLES")
+
+for i in range(5):
+    print("Actual:", round(y_test.iloc[i], 2),
+          "| Predicted:", round(predictions[i], 2))
+
+# 9. MODEL EVALUATION
+mae = np.mean(np.abs(y_test.values - predictions))
+mse = mean_squared_error(y_test, predictions)
+rmse = np.sqrt(mse)
+
+r2 = 1 - (
+    np.sum((y_test.values - predictions) ** 2) /
+    np.sum((y_test.values - np.mean(y_test)) ** 2)
+)
+
+print("\nMODEL PERFORMANCE")
+print("MAE:", round(mae, 2))
+print("MSE:", round(mse, 2))
+print("RMSE:", round(rmse, 2))
+print("R2 Score:", round(r2, 2))
+
+# 10. ENTER NEW STUDENT INFORMATION
+print("\n" + "=" * 55)
+print("          NEW STUDENT PREDICTION")
+print("=" * 55)
+
+name = input("Enter Student Name: ")
+
+try:
+    h = float(input("Enter Study Hours per Day: "))
+    a = float(input("Enter Attendance Percentage: "))
+    ass = float(input("Enter Assignment Marks: "))
+    q = float(input("Enter Quiz Marks: "))
+    m = float(input("Enter Midterm Marks: "))
+
+    if not 0 <= h <= 24:
+        raise ValueError("Study hours must be between 0 and 24.")
+
+    if any(v < 0 or v > 100 for v in [a, ass, q, m]):
+        raise ValueError("Attendance and marks must be 0 to 100.")
+
+    new_student = pd.DataFrame([{
+        "Study_Hours": h,
+        "Attendance": a,
+        "Assignments": ass,
+        "Quiz": q,
+        "Midterm": m
+    }])
+
+    result = model.predict(new_student)[0]
+    result = np.clip(result, 0, 100)
+
+    # 11. DISPLAY STUDENT REPORT
+    print("\n" + "=" * 45)
+    print("          STUDENT REPORT")
+    print("=" * 45)
+
+    print("Student Name:", name)
+    print("Predicted Final Marks:", round(result, 2))
+
+    if result >= 80:
+        print("Performance: EXCELLENT")
+    elif result >= 60:
+        print("Performance: GOOD")
+    elif result >= 40:
+        print("Performance: AVERAGE")
+    else:
+        print("Performance: NEEDS IMPROVEMENT")
+
+    print("\nPrediction Completed Successfully!")
+
+except ValueError as error:
+    print("Invalid Input:", error)
+
+# 12. PROJECT CONCLUSION
+print("\nPROJECT CONCLUSION")
+print("AI model successfully trained and tested.")
+print("Dataset used: Simulated educational data.")
+print("Algorithm: Linear Regression")
+print("Task: Student Performance Prediction")
